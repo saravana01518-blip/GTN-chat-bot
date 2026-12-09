@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G.T.N. Arts College Chatbot</title>
+  <link rel="icon" type="image/png" href="/static/logo.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/static/tailwind-config.js?v=2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;family=Recursive:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div id="chat-shell">
+    <header class="shrink-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md md:px-gutter-lg py-gutter-sm">
+      <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="shrink-0 w-11 h-11 rounded-full bg-white border border-light-outline-variant p-1 flex items-center justify-center overflow-hidden">
+            <img src="/static/logo.png" alt="G.T.N. Arts College logo" class="w-full h-full object-contain">
+          </div>
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-gutter-sm">
+              <h1 class="font-headline text-title-lg text-light-on-surface truncate">G.T.N. Arts College</h1>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+                <span id="status-dot" class="w-2 h-2 rounded-full bg-light-outline" aria-hidden="true"></span>
+                <span id="status-text" class="font-label text-label-sm text-light-primary">Connecting</span>
+              </span>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-variant">(Autonomous), Dindigul</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <form id="login" class="flex items-center gap-gutter-sm" hidden>
+            <input id="password" type="password" placeholder="Admin password" autocomplete="current-password" required class="rounded-DEFAULT border-light-outline-variant text-label-lg py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+            <button type="submit" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 cursor-pointer disabled:opacity-40 disabled:cursor-wait">Sign in</button>
+          </form>
+          <label class="admin-only shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 cursor-pointer disabled:opacity-40 disabled:cursor-wait" hidden>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">upload_file</span>Upload
+            <input id="upload" type="file" multiple accept=".docx,.txt,.md,.markdown" hidden>
+          </label>
+          <button id="reindex" type="button" class="admin-only shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 cursor-pointer disabled:opacity-40 disabled:cursor-wait" hidden>Re-index</button>
+          <button id="logout" type="button" class="admin-only shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 cursor-pointer disabled:opacity-40 disabled:cursor-wait" hidden>Sign out</button>
+          <button id="clear-chat-btn" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 cursor-pointer disabled:opacity-40 disabled:cursor-wait">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">refresh</span>
+            <span>Clear Chat</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="message-scroll-area" class="px-gutter-md md:px-gutter-lg py-gutter-lg" aria-live="polite">
+      <div class="max-w-4xl mx-auto min-h-full flex flex-col">
+        <section id="welcome-screen" class="my-auto flex flex-col items-center text-center py-gutter-xl px-gutter-md gap-gutter-md">
+          <div class="w-24 h-24 rounded-full bg-white border border-light-outline-variant p-gutter-sm flex items-center justify-center shadow-sm">
+            <img src="/static/logo.png" alt="" class="w-full h-full object-contain">
+          </div>
+          <div class="flex flex-col gap-gutter-sm max-w-lg">
+            <h2 class="font-headline text-headline-lg text-light-on-surface text-balance">Welcome to G.T.N. Arts College</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Ask about admissions, courses, fees, hostel and placements.</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-gutter-sm mt-gutter-sm max-w-2xl">
+            <button type="button" data-prompt="What UG and PG courses does the college offer?" class="starter-chip inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">menu_book</span>
+              <span>Courses offered</span>
+            </button>
+            <button type="button" data-prompt="What is the fee structure for UG courses?" class="starter-chip inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">payments</span>
+              <span>Fee structure</span>
+            </button>
+            <button type="button" data-prompt="How do I apply for admission and what is the eligibility?" class="starter-chip inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">how_to_reg</span>
+              <span>How to apply</span>
+            </button>
+            <button type="button" data-prompt="What hostel facilities are available?" class="starter-chip inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">apartment</span>
+              <span>Hostel facilities</span>
+            </button>
+          </div>
+        </section>
+        <div id="message-list" class="flex flex-col gap-gutter-md pb-gutter-md" hidden></div>
+      </div>
+    </main>
+
+    <footer class="shrink-0 z-20 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-md md:px-gutter-lg py-gutter-sm">
+      <div class="max-w-4xl mx-auto flex flex-col gap-gutter-xs">
+        <form id="chat-form" class="flex items-end gap-gutter-sm">
+          <div class="flex-1 min-w-0">
+            <label for="chat-input" class="sr-only">Message input</label>
+            <textarea id="chat-input" rows="1" maxlength="4000" placeholder="Ask a question..." class="block w-full resize-none rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 max-h-36 overflow-y-auto"></textarea>
+          </div>
+          <button id="send-btn" type="submit" disabled aria-label="Send message" class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_upward</span>
+          </button>
+        </form>
+        <p class="font-label text-label-sm text-light-on-surface-variant text-center">Press Enter to send · Shift + Enter for a new line</p>
+      </div>
+    </footer>
+  </div>
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>
