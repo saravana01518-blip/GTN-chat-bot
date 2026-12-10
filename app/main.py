@@ -6,6 +6,7 @@ import json
 import logging
 import re
 import secrets
+import threading
 from dataclasses import asdict
 from pathlib import Path
 from typing import Literal
@@ -21,7 +22,7 @@ from .store import collection
 STATIC = config.ROOT / "static"
 log = logging.getLogger("uvicorn.error")
 
-app = FastAPI(title="GTN RAG Chatbot")
+app = FastAPI(title="GTN RAG Chatbot", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 class Turn(BaseModel):
@@ -56,6 +57,17 @@ def require_admin(request: Request, x_admin_password: str = Header("")) -> None:
 @app.on_event("startup")
 def _startup() -> None:
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    # A fresh server has no index yet: build it in the background so the site comes up at once.
+    if collection().count() == 0:
+        threading.Thread(target=_build_index, daemon=True).start()
+
+
+def _build_index() -> None:
+    log.info("Search index is empty; indexing %s ...", config.DATA_DIR)
+    try:
+        log.info("Indexing finished: %s", json.dumps(ingest.ingest_all()))
+    except Exception:
+        log.exception("Indexing failed")
 
 
 # Always re-check the page so visitors get new script versions after an update.

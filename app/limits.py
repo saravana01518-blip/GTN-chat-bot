@@ -64,10 +64,13 @@ admin_failures = Limiter(Limit(5, 900))
 
 
 def visitor_ip(request: Request) -> str:
-    if config.TRUST_PROXY:
-        forwarded = request.headers.get("x-forwarded-for", "")
-        if forwarded:
-            return forwarded.split(",")[0].strip()
+    hops = int(config.TRUST_PROXY)
+    if hops:
+        # Each proxy appends the address it saw, so count from the right: entries further
+        # left come from the visitor and could be faked to dodge the limits.
+        parts = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+        if parts:
+            return parts[-hops] if len(parts) >= hops else parts[0]
     return request.client.host if request.client else "unknown"
 
 

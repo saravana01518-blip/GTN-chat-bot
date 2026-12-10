@@ -38,7 +38,8 @@ MAX_DISTANCE = float(os.getenv("MAX_DISTANCE", "0.6"))
 # Questions one visitor (IP address) may ask. 0 turns a limit off.
 QUESTIONS_PER_10_MIN = int(os.getenv("QUESTIONS_PER_10_MIN", "10"))
 QUESTIONS_PER_DAY = int(os.getenv("QUESTIONS_PER_DAY", "40"))
-TRUST_PROXY = os.getenv("TRUST_PROXY", "") == "1"  # behind a reverse proxy only
+# Number of reverse proxies in front of the app (0 = none). Most hosts need 1.
+TRUST_PROXY = int(os.getenv("TRUST_PROXY", "0") or 0)
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))
 
 SUPPORTED_EXTS = {".docx", ".txt", ".md", ".markdown"}

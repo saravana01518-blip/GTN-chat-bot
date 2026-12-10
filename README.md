@@ -34,7 +34,7 @@ Remove that line to go back to Gemini. Document search still uses Gemini either 
 Each visitor (IP address) can ask 10 questions per 10 minutes and 40 per day
 (`QUESTIONS_PER_10_MIN`, `QUESTIONS_PER_DAY` in `.env`). Wrong admin passwords are limited to
 5 per 15 minutes. Counts are kept in memory and reset when the server restarts. Behind a
-reverse proxy, set `TRUST_PROXY=1`, otherwise all visitors share one limit.
+reverse proxy, set `TRUST_PROXY` to the number of proxies (usually `1`), otherwise all visitors share one limit.
 Note the per-visitor limit does not cap the Gemini free tier's daily total across all visitors.
 
 ## Run
@@ -60,6 +60,29 @@ To upload files or re-index from the browser, open http://localhost:8000/admin a
 `ADMIN_PASSWORD` from `.env`. The public page has no admin controls, and the server rejects
 `/api/upload` and `/api/reindex` without the password (`X-Admin-Password` header). Restart the
 server after changing it, and serve over HTTPS if you deploy it.
+
+## Deploy
+
+Start command on the host (it must listen on all addresses and the port the host gives):
+
+```
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+Set these environment variables on the host (never commit `.env`):
+
+| Variable | Value |
+|---|---|
+| `GEMINI_API_KEY` | your Gemini key |
+| `CHAT_MODEL` | `gemini-3.5-flash-lite` |
+| `ADMIN_PASSWORD` | a long random password (admin page is disabled if empty) |
+| `TRUST_PROXY` | `1` on Render, Railway and similar hosts, so each visitor gets their own limit |
+
+- On first start the server builds the search index from `data/` in the background (about a minute).
+- Run **one** worker process: the question limits are kept in that process's memory.
+- Files uploaded on the admin page live on the server's disk. On hosts whose disk is wiped on each
+  deploy, attach a persistent disk and point `DATA_DIR` and `DB_DIR` at it, or add files to `data/` in git.
+- The Gemini free tier's daily quota is shared by all visitors; plan for paid usage if traffic grows.
 
 ## How it works
 

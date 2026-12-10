@@ -79,7 +79,10 @@ def req(headers):
 with patch.object(config, "TRUST_PROXY", False):
     check("X-Forwarded-For ignored by default (can't be spoofed)", limits.visitor_ip(req({"X-Forwarded-For": "9.9.9.9"})) == "10.0.0.1")
 with patch.object(config, "TRUST_PROXY", True):
-    check("X-Forwarded-For used when TRUST_PROXY=1", limits.visitor_ip(req({"X-Forwarded-For": "9.9.9.9, 10.0.0.1"})) == "9.9.9.9")
+    check("X-Forwarded-For used when TRUST_PROXY=1", limits.visitor_ip(req({"X-Forwarded-For": "9.9.9.9"})) == "9.9.9.9")
+    check("faked X-Forwarded-For entry ignored (proxy's entry wins)", limits.visitor_ip(req({"X-Forwarded-For": "6.6.6.6, 9.9.9.9"})) == "9.9.9.9")
+with patch.object(config, "TRUST_PROXY", 2):
+    check("TRUST_PROXY=2 takes the second entry from the right", limits.visitor_ip(req({"X-Forwarded-For": "6.6.6.6, 9.9.9.9, 172.16.0.1"})) == "9.9.9.9")
 
 # ---- admin lockout ----
 limits.admin_failures.reset()

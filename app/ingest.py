@@ -5,6 +5,7 @@ Only new or changed files are re-embedded; deleted files are removed from the in
 """
 import hashlib
 import re
+import threading
 from pathlib import Path
 
 from docx import Document
@@ -183,7 +184,15 @@ def index_file(path: Path, source: str | None = None) -> int:
     return len(chunks)
 
 
+_lock = threading.Lock()  # one indexing run at a time (startup, upload, re-index)
+
+
 def ingest_all(force: bool = False) -> dict:
+    with _lock:
+        return _ingest_all(force)
+
+
+def _ingest_all(force: bool) -> dict:
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     files = {
         p.relative_to(config.DATA_DIR).as_posix(): p
